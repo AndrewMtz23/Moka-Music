@@ -2,6 +2,8 @@
 
 import tkinter as tk
 
+from app.ui.tokens import FONT_UI
+
 
 class SourceDragMixin:
     def _init_source_drag(self):
@@ -89,7 +91,7 @@ class SourceDragMixin:
                 pady=9,
                 background=self.colors["surface_alt"],
                 foreground=self.colors["text"],
-                font=("Segoe UI", 10),
+                font=(FONT_UI, 10),
             ).pack(padx=2, pady=2)
             self._source_drag_ghost = ghost
         self._source_drag_ghost.geometry(f"+{event.x_root + 18}+{event.y_root + 18}")

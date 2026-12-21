@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from app.ui.tokens import DISABLED_INK, INK, MENU_SURFACE_ALT, WHITE
+
 RecentFolder = dict[str, str]
 
 
@@ -424,10 +426,10 @@ class MenuController:
     def _normalized_colors(self) -> dict[str, str]:
         colors = self.theme_colors
         return {
-            "surface": colors.get("surface", "#ffffff"),
-            "surface_alt": colors.get("surface_alt", "#eeeeee"),
-            "text": colors.get("text", "#111111"),
-            "primary": colors.get("primary", "#111111"),
-            "button_text": colors.get("button_text", "#ffffff"),
-            "disabled": colors.get("disabled", "#a1a1a1"),
+            "surface": colors.get("surface", WHITE),
+            "surface_alt": colors.get("surface_alt", MENU_SURFACE_ALT),
+            "text": colors.get("text", INK),
+            "primary": colors.get("primary", INK),
+            "button_text": colors.get("button_text", WHITE),
+            "disabled": colors.get("disabled", DISABLED_INK),
         }

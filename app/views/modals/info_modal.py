@@ -4,6 +4,18 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Iterable
 
+from app.ui.tokens import (
+    DIALOG_BORDER,
+    DIALOG_SURFACE_ALT,
+    FALLBACK_ACCENT,
+    FALLBACK_BG,
+    FONT_HEADING,
+    FONT_UI,
+    INK,
+    MUTED_INK,
+    WHITE,
+)
+
 
 def show_info_modal(
     parent,
@@ -40,14 +52,14 @@ def show_info_modal(
     icon = tk.Canvas(header, width=42, height=42, background=colors["surface"], borderwidth=0, highlightthickness=0)
     icon.pack(side="left", padx=(0, 12))
     icon.create_oval(3, 3, 39, 39, fill=colors["primary"], outline="")
-    icon.create_text(21, 21, text=icon_text, fill=colors["primary_text"], font=("Segoe UI Semibold", 17))
+    icon.create_text(21, 21, text=icon_text, fill=colors["primary_text"], font=(FONT_HEADING, 17))
 
     tk.Label(
         header,
         text=title,
         background=colors["surface"],
         foreground=colors["text"],
-        font=("Segoe UI Semibold", 14),
+        font=(FONT_HEADING, 14),
         anchor="w",
     ).pack(side="left", fill="x", expand=True)
 
@@ -69,7 +81,7 @@ def show_info_modal(
             text="\n".join(lines),
             background=colors["surface"],
             foreground=colors["text"],
-            font=("Segoe UI", 10),
+            font=(FONT_UI, 10),
             justify="left",
             wraplength=520,
             anchor="w",
@@ -100,7 +112,7 @@ def _render_key_values(parent, lines: list[str], colors: dict[str, str]) -> None
             text=key.strip(),
             background=row["background"],
             foreground=colors["muted"],
-            font=("Segoe UI Semibold", 9),
+            font=(FONT_HEADING, 9),
             width=18,
             anchor="w",
         ).pack(side="left")
@@ -109,7 +121,7 @@ def _render_key_values(parent, lines: list[str], colors: dict[str, str]) -> None
             text=value.strip(),
             background=row["background"],
             foreground=colors["text"],
-            font=("Segoe UI", 9),
+            font=(FONT_UI, 9),
             anchor="w",
             justify="left",
             wraplength=390,
@@ -129,13 +141,13 @@ def _render_numbered_steps(parent, lines: list[str], colors: dict[str, str]) -> 
         )
         badge.pack(side="left", padx=(0, 10))
         badge.create_oval(2, 2, 26, 26, fill=colors["primary"], outline="")
-        badge.create_text(14, 14, text=number.strip(), fill=colors["primary_text"], font=("Segoe UI Semibold", 9))
+        badge.create_text(14, 14, text=number.strip(), fill=colors["primary_text"], font=(FONT_HEADING, 9))
         tk.Label(
             row,
             text=text.strip(),
             background=colors["surface_alt"],
             foreground=colors["text"],
-            font=("Segoe UI", 10),
+            font=(FONT_UI, 10),
             anchor="w",
             justify="left",
             wraplength=430,
@@ -159,12 +171,12 @@ def _looks_like_numbered_steps(lines: list[str]) -> bool:
 
 def _info_colors(theme_colors: dict[str, str]) -> dict[str, str]:
     return {
-        "background": theme_colors.get("background", "#f6f6f4"),
-        "surface": theme_colors.get("surface", "#ffffff"),
-        "surface_alt": theme_colors.get("surface_alt", "#f3f4f6"),
-        "text": theme_colors.get("text", "#111111"),
-        "muted": theme_colors.get("text_secondary", "#666666"),
-        "primary": theme_colors.get("highlight", theme_colors.get("primary", "#2563eb")),
-        "primary_text": theme_colors.get("highlight_text", theme_colors.get("button_text", "#ffffff")),
-        "border": theme_colors.get("border_soft", "#e5e7eb"),
+        "background": theme_colors.get("background", FALLBACK_BG),
+        "surface": theme_colors.get("surface", WHITE),
+        "surface_alt": theme_colors.get("surface_alt", DIALOG_SURFACE_ALT),
+        "text": theme_colors.get("text", INK),
+        "muted": theme_colors.get("text_secondary", MUTED_INK),
+        "primary": theme_colors.get("highlight", theme_colors.get("primary", FALLBACK_ACCENT)),
+        "primary_text": theme_colors.get("highlight_text", theme_colors.get("button_text", WHITE)),
+        "border": theme_colors.get("border_soft", DIALOG_BORDER),
     }

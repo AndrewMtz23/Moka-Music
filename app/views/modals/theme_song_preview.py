@@ -5,6 +5,8 @@ from io import BytesIO
 
 from PIL import Image, ImageDraw, ImageTk
 
+from app.ui.tokens import FONT_HEADING, FONT_UI
+
 from ...utils.audio_utils import AudioUtils
 
 
@@ -51,13 +53,13 @@ class ThemeSongPreview(tk.Frame):
             label.configure(
                 background=palette["surface"],
                 foreground=palette["text_secondary"],
-                font=("Segoe UI", max(8, int(9 * font_scale))),
+                font=(FONT_UI, max(8, int(9 * font_scale))),
             )
-        self.title.configure(foreground=palette["text"], font=("Segoe UI Semibold", max(9, int(11 * font_scale))))
+        self.title.configure(foreground=palette["text"], font=(FONT_HEADING, max(9, int(11 * font_scale))))
         self.play.configure(
             background=palette["primary"],
             foreground=palette["button_text"],
-            font=("Segoe UI", max(12, int(16 * font_scale))),
+            font=(FONT_UI, max(12, int(16 * font_scale))),
         )
         self.grid_configure(pady=(8, {"compact": 6, "normal": 10, "comfortable": 14}.get(density, 10)))
         self.disc.configure(background=palette["surface"])

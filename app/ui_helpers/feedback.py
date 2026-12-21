@@ -3,6 +3,22 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
+from app.ui.tokens import (
+    FONT_UI,
+    TOAST_ERROR_BG,
+    TOAST_ERROR_BORDER,
+    TOAST_ERROR_TEXT,
+    TOAST_INFO_BG,
+    TOAST_INFO_BORDER,
+    TOAST_INFO_TEXT,
+    TOAST_SUCCESS_BG,
+    TOAST_SUCCESS_BORDER,
+    TOAST_SUCCESS_TEXT,
+    TOAST_WARNING_BG,
+    TOAST_WARNING_BORDER,
+    TOAST_WARNING_TEXT,
+)
+
 
 class ProgressDialog:
     def __init__(self, root, *, title: str, message: str, total: int, cancel_text: str) -> None:
@@ -76,10 +92,10 @@ class ProgressDialog:
 
 def show_toast(root, message: str, *, kind: str = "success", duration_ms: int = 2800) -> None:
     colors = {
-        "success": ("#12351f", "#d9ffe5", "#2f8f46"),
-        "warning": ("#3b300f", "#fff2bf", "#b98a00"),
-        "error": ("#401a1a", "#ffe0e0", "#bf4040"),
-        "info": ("#17263a", "#e3efff", "#3e78bd"),
+        "success": (TOAST_SUCCESS_BG, TOAST_SUCCESS_TEXT, TOAST_SUCCESS_BORDER),
+        "warning": (TOAST_WARNING_BG, TOAST_WARNING_TEXT, TOAST_WARNING_BORDER),
+        "error": (TOAST_ERROR_BG, TOAST_ERROR_TEXT, TOAST_ERROR_BORDER),
+        "info": (TOAST_INFO_BG, TOAST_INFO_TEXT, TOAST_INFO_BORDER),
     }
     background, foreground, border = colors.get(kind, colors["info"])
     toast = tk.Toplevel(root)
@@ -95,7 +111,7 @@ def show_toast(root, message: str, *, kind: str = "success", duration_ms: int = 
         relief="solid",
         padx=14,
         pady=10,
-        font=("Segoe UI", 10),
+        font=(FONT_UI, 10),
         wraplength=360,
         justify="left",
         highlightthickness=1,

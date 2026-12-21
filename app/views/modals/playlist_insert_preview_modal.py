@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import simpledialog, ttk
 from typing import Callable
 
+from app.ui.tokens import COMPARISON_WARNING
+
 from ...utils import themed_messagebox as messagebox
 
 PreviewRow = tuple[str, str, str, str, str]
@@ -76,7 +78,7 @@ def request_playlist_insert_preview(
         wraplength=900,
     )
     description_label.grid(row=0, column=0, sticky="w", pady=(0, 10))
-    issue_label = ttk.Label(container, foreground="#b45309", wraplength=1000)
+    issue_label = ttk.Label(container, foreground=COMPARISON_WARNING, wraplength=1000)
     issue_label.grid(row=0, column=0, sticky="e", pady=(0, 10))
 
     reorder_row = ttk.Frame(container)

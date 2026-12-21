@@ -6,6 +6,8 @@ import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk
 
+from app.ui.tokens import FONT_MONO, FONT_UI
+
 from ..models.audio_edit_project import AudioEditMode
 from ..ui_helpers.widgets import ToolTip
 from ..utils import themed_messagebox as messagebox
@@ -663,7 +665,7 @@ class EditorLayoutMixin:
     def _configure_editor_styles(self, font=None):
         colors = self.colors
         style = ttk.Style(self)
-        font = font or style.lookup("TLabel", "font") or ("Segoe UI", 10)
+        font = font or style.lookup("TLabel", "font") or (FONT_UI, 10)
         surface = colors["surface"]
         for name in ("Editor.TFrame", "Editor.Panel.TFrame"):
             style.configure(name, background=surface)
@@ -679,7 +681,7 @@ class EditorLayoutMixin:
         family, size = actual["family"], actual["size"]
         style.configure("Editor.Title.TLabel", font=(family, size + 1, "bold"))
         style.configure("Editor.Section.TLabel", font=(family, size, "bold"))
-        style.configure("Editor.Time.TLabel", font=("Consolas", size + 2))
+        style.configure("Editor.Time.TLabel", font=(FONT_MONO, size + 2))
         style.configure("Editor.Muted.TLabel", foreground=colors["text_secondary"])
         inherited_padding = style.lookup("TButton", "padding") or (12, 8)
         padding = tuple(max(3, round(float(str(value)) * 0.65)) for value in self.tk.splitlist(inherited_padding))

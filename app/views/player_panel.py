@@ -9,6 +9,21 @@ from typing import Callable, Optional
 
 from PIL import Image, ImageDraw, ImageTk
 
+from app.ui.tokens import (
+    BLACK,
+    FALLBACK_ACCENT,
+    FONT_HEADING,
+    FONT_UI,
+    PLAYER_BG,
+    PLAYER_BORDER,
+    PLAYER_FOOTER_BG,
+    PLAYER_FOOTER_BORDER,
+    PLAYER_MUTED,
+    PLAYER_SURFACE_ALT,
+    PLAYER_TEXT,
+    WHITE,
+)
+
 if __name__ == "__main__" and not __package__:
     project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if project_root not in sys.path:
@@ -83,30 +98,30 @@ class PlayerControls(ttk.Frame):
         self.style.configure("Player.TFrame", background=self._player_bg)
         self.style.configure("PlayerCard.TFrame", background=self._player_card)
         for name, foreground, font in (
-            ("PlayerDetailsHeading.TLabel", self._player_text, ("Segoe UI Semibold", 10)),
-            ("PlayerDetails.TLabel", self._player_text, ("Segoe UI", 9)),
-            ("PlayerDetailsMuted.TLabel", self._player_muted, ("Segoe UI", 8)),
+            ("PlayerDetailsHeading.TLabel", self._player_text, (FONT_HEADING, 10)),
+            ("PlayerDetails.TLabel", self._player_text, (FONT_UI, 9)),
+            ("PlayerDetailsMuted.TLabel", self._player_muted, (FONT_UI, 8)),
         ):
             self.style.configure(name, background=self._player_bg, foreground=foreground, font=font)
         self.style.configure(
             "PlayerTitle.TLabel",
             background=self._player_card,
             foreground=self._player_text,
-            font=("Segoe UI Semibold", 13),
+            font=(FONT_HEADING, 13),
             padding=(2, 1),
         )
         self.style.configure(
             "PlayerMuted.TLabel",
             background=self._player_card,
             foreground=self._player_muted,
-            font=("Segoe UI", 9),
+            font=(FONT_UI, 9),
             padding=(2, 1),
         )
         self.style.configure(
             "PlayerTiny.TLabel",
             background=self._player_card,
             foreground=self._player_muted,
-            font=("Segoe UI", 8),
+            font=(FONT_UI, 8),
             padding=(0, 0),
         )
         self.style.configure(
@@ -177,25 +192,25 @@ class PlayerControls(ttk.Frame):
 
     def _sync_theme_colors(self) -> None:
         palette = self._theme_colors() if self._theme_colors else {}
-        self._player_bg = palette.get("background", "#f4f6fb")
-        self._player_card = palette.get("surface", "#ffffff")
-        self._player_secondary = palette.get("surface_alt", "#f8fafc")
-        self._player_text = palette.get("text", "#111827")
-        self._player_muted = palette.get("text_secondary", "#7c8492")
+        self._player_bg = palette.get("background", PLAYER_BG)
+        self._player_card = palette.get("surface", WHITE)
+        self._player_secondary = palette.get("surface_alt", PLAYER_SURFACE_ALT)
+        self._player_text = palette.get("text", PLAYER_TEXT)
+        self._player_muted = palette.get("text_secondary", PLAYER_MUTED)
         self._player_disabled = palette.get("disabled", self._player_muted)
-        self._player_primary = palette.get("highlight", palette.get("primary", "#2563eb"))
+        self._player_primary = palette.get("highlight", palette.get("primary", FALLBACK_ACCENT))
         self._player_primary_hover = palette.get("primary_hover", self._player_primary)
-        self._player_primary_text = palette.get("highlight_text", palette.get("button_text", "#ffffff"))
-        self._player_border = palette.get("border_soft", "#d7dbe3")
+        self._player_primary_text = palette.get("highlight_text", palette.get("button_text", WHITE))
+        self._player_border = palette.get("border_soft", PLAYER_BORDER)
         self._player_progress_track = palette.get("border", self._player_border)
         if self._is_dark(self._player_bg):
-            self._player_shadow_deep = self._blend(self._player_bg, "#000000", 0.38)
-            self._player_shadow_soft = self._blend(self._player_card, "#ffffff", 0.08)
-            self._player_vinyl_shadow = self._blend(self._player_bg, "#000000", 0.42)
+            self._player_shadow_deep = self._blend(self._player_bg, BLACK, 0.38)
+            self._player_shadow_soft = self._blend(self._player_card, WHITE, 0.08)
+            self._player_vinyl_shadow = self._blend(self._player_bg, BLACK, 0.42)
         else:
-            self._player_shadow_deep = self._blend(self._player_bg, "#000000", 0.14)
+            self._player_shadow_deep = self._blend(self._player_bg, BLACK, 0.14)
             self._player_shadow_soft = self._blend(self._player_card, self._player_bg, 0.5)
-            self._player_vinyl_shadow = self._blend(self._player_bg, "#000000", 0.2)
+            self._player_vinyl_shadow = self._blend(self._player_bg, BLACK, 0.2)
 
     def _is_dark(self, color: str) -> bool:
         red, green, blue = self._hex_to_rgb(color, fallback=(244, 246, 251))
@@ -299,7 +314,7 @@ class PlayerControls(ttk.Frame):
             relief="flat",
             padx=7,
             pady=2,
-            font=("Segoe UI Semibold", 14),
+            font=(FONT_HEADING, 14),
         )
         self.more_button.grid(row=0, column=2, sticky="ne")
         self.more_menu = tk.Menu(
@@ -954,8 +969,8 @@ class PlayerControls(ttk.Frame):
         bar_width = max(3, (usable_width - gap * (self._visualizer_bars - 1)) / self._visualizer_bars)
         baseline = height - padding
 
-        canvas.create_rectangle(0, 0, width, height, fill="#0b0d10", outline="")
-        canvas.create_rectangle(0, 0, width, 1, fill="#1f2937", outline="")
+        canvas.create_rectangle(0, 0, width, height, fill=PLAYER_FOOTER_BG, outline="")
+        canvas.create_rectangle(0, 0, width, 1, fill=PLAYER_FOOTER_BORDER, outline="")
         for index, value in enumerate(self._visualizer_values):
             x1 = padding + index * (bar_width + gap)
             x2 = x1 + bar_width

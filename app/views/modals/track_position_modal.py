@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Callable
 
+from app.ui.tokens import FONT_UI
+
 from ...utils import themed_messagebox as messagebox
 
 
@@ -45,7 +47,7 @@ def request_track_position(
         text=title,
         background=colors["primary"],
         foreground=colors["primary_text"],
-        font=("Segoe UI", 12, "bold"),
+        font=(FONT_UI, 12, "bold"),
         anchor="w",
     ).grid(row=0, column=0, sticky="ew")
     tk.Label(
@@ -53,7 +55,7 @@ def request_track_position(
         text=translator("move_position.subtitle"),
         background=colors["primary"],
         foreground=colors["primary_text"],
-        font=("Segoe UI", 9),
+        font=(FONT_UI, 9),
         anchor="w",
     ).grid(row=1, column=0, sticky="ew", pady=(2, 0))
 
@@ -62,7 +64,7 @@ def request_track_position(
         text=prompt,
         background=colors["surface"],
         foreground=colors["text"],
-        font=("Segoe UI", 10),
+        font=(FONT_UI, 10),
         justify="left",
         wraplength=520,
         anchor="w",

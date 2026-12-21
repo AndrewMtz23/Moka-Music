@@ -4,6 +4,8 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Callable
 
+from app.ui.tokens import COMPARISON_NEW, COMPARISON_WARNING
+
 
 def show_library_compare_modal(parent, translator: Callable[..., str], comparison: dict[str, object]) -> None:
     modal = tk.Toplevel(parent)
@@ -54,8 +56,8 @@ def show_library_compare_modal(parent, translator: Callable[..., str], compariso
     tree.column("title", width=180, anchor="w", stretch=True)
     tree.column("matched", width=250, anchor="w", stretch=True)
     tree.column("score", width=90, anchor="center", stretch=False)
-    tree.tag_configure("new", foreground="#1f8f55")
-    tree.tag_configure("duplicate", foreground="#b45309")
+    tree.tag_configure("new", foreground=COMPARISON_NEW)
+    tree.tag_configure("duplicate", foreground=COMPARISON_WARNING)
     tree.grid(row=0, column=0, sticky="nsew")
 
     scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)

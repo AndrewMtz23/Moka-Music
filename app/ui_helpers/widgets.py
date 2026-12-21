@@ -2,6 +2,8 @@ import tkinter as tk
 from difflib import SequenceMatcher
 from typing import Callable, Optional
 
+from app.ui.tokens import FONT_UI, INK, MUTED_INK, TOOLTIP_BG, TOOLTIP_TEXT, WHITE
+
 
 class LibraryListbox(tk.Listbox):
     """Listbox with a small Treeview-like API used by library panels."""
@@ -29,7 +31,7 @@ class LibraryListbox(tk.Listbox):
             )
         self.lock_gutter.bind("<MouseWheel>", lambda event: self.event_generate("<MouseWheel>", delta=event.delta))
         self.bind("<Destroy>", self._destroy_gutter, add="+")
-        self.tag_configure("selected", background="#111111", foreground="#ffffff")
+        self.tag_configure("selected", background=INK, foreground=WHITE)
         super().bind("<<ListboxSelect>>", self._sync_selected_index, add="+")
 
     def heading(self, *_args, **_kwargs) -> None:
@@ -54,7 +56,7 @@ class LibraryListbox(tk.Listbox):
         self._placeholder_visible = True
         super().delete(0, "end")
         super().insert("end", message)
-        self.itemconfig(0, foreground=self._tag_styles.get("placeholder", {}).get("foreground", "#666666"))
+        self.itemconfig(0, foreground=self._tag_styles.get("placeholder", {}).get("foreground", MUTED_INK))
 
     def insert(self, _parent, index, text="", values=(), tags=()) -> str:
         item_id = str(len(self._items))
@@ -304,13 +306,13 @@ class ToolTip:
         label = tk.Label(
             self._tip_window,
             text=text,
-            background="#111318",
-            foreground="#f5f7fb",
+            background=TOOLTIP_BG,
+            foreground=TOOLTIP_TEXT,
             borderwidth=1,
             relief="solid",
             padx=8,
             pady=4,
-            font=("Segoe UI", 9),
+            font=(FONT_UI, 9),
         )
         label.pack()
 

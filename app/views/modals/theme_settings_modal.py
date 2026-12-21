@@ -4,6 +4,8 @@ import tkinter as tk
 from tkinter import colorchooser, ttk
 from typing import Callable
 
+from app.ui.tokens import FONT_UI
+
 from ...ui.theme import THEME_PRESETS, is_valid_hex_color, palette_with_accent
 from .theme_song_preview import ThemeSongPreview
 
@@ -482,5 +484,5 @@ def apply_preview_layout(widgets: dict[str, tk.Widget], font_scale: float, densi
         "status",
         "success_chip",
     ):
-        widgets[key].configure(font=("Segoe UI", font_size), pady=density_padding)
-    widgets["status"].configure(font=("Segoe UI", small_font_size))
+        widgets[key].configure(font=(FONT_UI, font_size), pady=density_padding)
+    widgets["status"].configure(font=(FONT_UI, small_font_size))

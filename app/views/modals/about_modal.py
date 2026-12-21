@@ -5,6 +5,18 @@ import webbrowser
 from tkinter import ttk
 from typing import Callable
 
+from app.ui.tokens import (
+    DIALOG_BORDER,
+    DIALOG_SURFACE_ALT,
+    FALLBACK_ACCENT,
+    FALLBACK_BG,
+    FONT_HEADING,
+    FONT_UI,
+    INK,
+    MUTED_INK,
+    WHITE,
+)
+
 GITHUB_URL = "https://github.com/AndrewMtz23/Moka-Music"
 
 
@@ -44,7 +56,7 @@ def show_about_modal(
     logo = tk.Canvas(header, width=58, height=58, background=colors["surface"], borderwidth=0, highlightthickness=0)
     logo.pack(side="left", padx=(0, 14))
     logo.create_oval(4, 4, 54, 54, fill=colors["primary"], outline="")
-    logo.create_text(29, 29, text="M", fill=colors["primary_text"], font=("Segoe UI Semibold", 24))
+    logo.create_text(29, 29, text="M", fill=colors["primary_text"], font=(FONT_HEADING, 24))
 
     title_area = tk.Frame(header, background=colors["surface"])
     title_area.pack(side="left", fill="x", expand=True)
@@ -53,7 +65,7 @@ def show_about_modal(
         text=app_name,
         background=colors["surface"],
         foreground=colors["text"],
-        font=("Segoe UI Semibold", 18),
+        font=(FONT_HEADING, 18),
         anchor="w",
     ).pack(fill="x")
     tk.Label(
@@ -61,7 +73,7 @@ def show_about_modal(
         text=t("about.subtitle", version=version),
         background=colors["surface"],
         foreground=colors["muted"],
-        font=("Segoe UI", 10),
+        font=(FONT_UI, 10),
         anchor="w",
     ).pack(fill="x", pady=(2, 0))
 
@@ -70,7 +82,7 @@ def show_about_modal(
         text=t("about.body"),
         background=colors["surface"],
         foreground=colors["text"],
-        font=("Segoe UI", 10),
+        font=(FONT_UI, 10),
         justify="left",
         wraplength=430,
         anchor="w",
@@ -90,7 +102,7 @@ def show_about_modal(
         text=t("about.github_label"),
         background=colors["surface_alt"],
         foreground=colors["muted"],
-        font=("Segoe UI", 9),
+        font=(FONT_UI, 9),
         anchor="w",
     ).pack(fill="x")
     github_link = tk.Label(
@@ -98,7 +110,7 @@ def show_about_modal(
         text=GITHUB_URL,
         background=colors["surface_alt"],
         foreground=colors["primary"],
-        font=("Segoe UI Semibold", 10),
+        font=(FONT_HEADING, 10),
         cursor="hand2",
         anchor="w",
     )
@@ -112,7 +124,7 @@ def show_about_modal(
         text=copyright_text,
         background=colors["surface"],
         foreground=colors["muted"],
-        font=("Segoe UI", 8),
+        font=(FONT_UI, 8),
         anchor="w",
     ).pack(side="left", fill="x", expand=True)
     ttk.Button(
@@ -137,24 +149,24 @@ def _badge(parent, text: str, colors: dict[str, str]) -> tk.Label:
         text=text,
         background=colors["badge_bg"],
         foreground=colors["text"],
-        font=("Segoe UI Semibold", 8),
+        font=(FONT_HEADING, 8),
         padx=9,
         pady=4,
     )
 
 
 def _about_colors(theme_colors: dict[str, str]) -> dict[str, str]:
-    surface = theme_colors.get("surface", "#ffffff")
-    surface_alt = theme_colors.get("surface_alt", "#f3f4f6")
-    primary = theme_colors.get("highlight", theme_colors.get("primary", "#2563eb"))
+    surface = theme_colors.get("surface", WHITE)
+    surface_alt = theme_colors.get("surface_alt", DIALOG_SURFACE_ALT)
+    primary = theme_colors.get("highlight", theme_colors.get("primary", FALLBACK_ACCENT))
     return {
-        "background": theme_colors.get("background", "#f6f6f4"),
+        "background": theme_colors.get("background", FALLBACK_BG),
         "surface": surface,
         "surface_alt": surface_alt,
-        "text": theme_colors.get("text", "#111111"),
-        "muted": theme_colors.get("text_secondary", "#666666"),
+        "text": theme_colors.get("text", INK),
+        "muted": theme_colors.get("text_secondary", MUTED_INK),
         "primary": primary,
-        "primary_text": theme_colors.get("highlight_text", theme_colors.get("button_text", "#ffffff")),
-        "border": theme_colors.get("border_soft", "#e5e7eb"),
+        "primary_text": theme_colors.get("highlight_text", theme_colors.get("button_text", WHITE)),
+        "border": theme_colors.get("border_soft", DIALOG_BORDER),
         "badge_bg": surface_alt,
     }

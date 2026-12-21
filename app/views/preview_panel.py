@@ -7,6 +7,8 @@ from typing import Any, Callable, Optional
 
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
+from app.ui.tokens import FALLBACK_SURFACE_ALT, FONT_UI, MUTED_INK
+
 from ..i18n import I18n
 from ..services.audio_quality_service import format_audio_quality
 from ..utils.text_cleanup import remove_feature_text
@@ -84,7 +86,7 @@ class PreviewPanel(ttk.Frame):
         self.title_label = ttk.Label(
             title_frame,
             text=self.t("preview.no_song"),
-            font=("Segoe UI", 12, "bold"),
+            font=(FONT_UI, 12, "bold"),
         )
         self.title_label.pack(side="left", anchor="w", fill="x", expand=True)
 
@@ -234,8 +236,10 @@ class PreviewPanel(ttk.Frame):
     def _create_default_cover(self) -> None:
         try:
             style = ttk.Style()
-            background = self._theme_palette.get("surface_alt") or style.lookup("TFrame", "background") or "#eeeeeb"
-            foreground = self._theme_palette.get("text_secondary") or style.lookup("TLabel", "foreground") or "#666666"
+            background = (
+                self._theme_palette.get("surface_alt") or style.lookup("TFrame", "background") or FALLBACK_SURFACE_ALT
+            )
+            foreground = self._theme_palette.get("text_secondary") or style.lookup("TLabel", "foreground") or MUTED_INK
             # Tk also accepts system color names; convert them for Pillow.
             rgb = tuple(channel // 257 for channel in self.winfo_rgb(background))
             text_rgb = tuple(channel // 257 for channel in self.winfo_rgb(foreground))
@@ -257,7 +261,7 @@ class PreviewPanel(ttk.Frame):
             self.cover_label.configure(image=self.default_cover, text="")
         except Exception as exc:
             self.logger.error("Error creating default cover: %s", exc)
-            self.cover_label.configure(text=self.t("preview.no_cover"), font=("Segoe UI", 10))
+            self.cover_label.configure(text=self.t("preview.no_cover"), font=(FONT_UI, 10))
 
     def refresh_theme(self, palette: dict[str, str]) -> None:
         self._theme_palette = dict(palette)
