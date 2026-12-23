@@ -62,7 +62,7 @@ class LibraryPanelTests(unittest.TestCase):
         transfer.assert_called_once_with()
         self.assertEqual(panel.action_button.master, panel.transfer_button.master)
         self.assertEqual(panel.transfer_button.grid_info()["column"], 1)
-        self.assertIn("secundaria", panel.transfer_button.cget("text"))
+        self.assertIn("entrante", panel.transfer_button.cget("text"))
 
     def test_incoming_panel_shows_youtube_download_action(self):
         try:

@@ -126,7 +126,7 @@ class PreviewPanel(ttk.Frame):
         ]
 
         for row, column, label_key, field_name, value_span in field_layout:
-            label = ttk.Label(info_container, text=f"{self.t(label_key)}:", width=11, anchor="w")
+            label = ttk.Label(info_container, text=f"{self.t(label_key)}:", anchor="w")
             label.grid(row=row, column=column, sticky="nw", padx=(0, 6), pady=2)
             value_label = ttk.Label(info_container, text="-", anchor="w", justify="left")
             value_label.grid(

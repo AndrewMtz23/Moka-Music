@@ -305,7 +305,7 @@ class UiLibraryRefreshTests(unittest.TestCase):
             panel = {"search_var": FakeVar("zzz"), "filter_mode": FilterMode.ALL}
             self.assertEqual(
                 app._empty_library_message(filtered, panel),
-                "No hay canciones que coincidan con la busqueda o filtro actual.",
+                "No hay canciones que coincidan con la búsqueda o filtro actual.",
             )
 
     def test_cover_compatibility_wrappers_delegate_exact_arguments(self):
