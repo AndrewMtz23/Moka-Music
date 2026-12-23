@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Dict
 
-from app.ui.tokens import BLACK, INK, WHITE
+from app.ui.tokens import BLACK, WHITE
 
 from ..utils.window_chrome import theme_application_captions
 from .tokens import (
@@ -14,6 +14,7 @@ from .tokens import (
     FONT_UI,
     SMALL_FONT_PT,
     THEME_PRESETS,
+    tinta_para,
 )
 from .tokens import DARK_PALETTE as DARK_PALETTE
 from .tokens import LIGHT_PALETTE as LIGHT_PALETTE
@@ -37,13 +38,10 @@ def is_valid_hex_color(color: str) -> bool:
 
 
 def readable_text_color(background: str) -> str:
+    """Keep the legacy invalid-color fallback, otherwise choose WCAG ink."""
     if not is_valid_hex_color(background):
         return WHITE
-    red = int(background[1:3], 16) / 255
-    green = int(background[3:5], 16) / 255
-    blue = int(background[5:7], 16) / 255
-    luminance = (0.299 * red) + (0.587 * green) + (0.114 * blue)
-    return INK if luminance > 0.62 else WHITE
+    return tinta_para(background)
 
 
 def palette_with_accent(palette: dict[str, str], accent_color: str) -> dict[str, str]:

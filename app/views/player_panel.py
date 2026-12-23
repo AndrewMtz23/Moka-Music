@@ -9,7 +9,18 @@ from typing import Callable, Optional
 
 from PIL import Image, ImageDraw, ImageTk
 
-from app.ui.tokens import (
+if __name__ == "__main__" and not __package__:
+    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if project_root not in sys.path:
+        sys.path.insert(0, project_root)
+    from main import main
+
+    raise SystemExit(main())
+
+from ..controllers.playback_controller import PlaybackController
+from ..i18n import I18n
+from ..services.song_info_service import SongInfo
+from ..ui.tokens import (
     BLACK,
     FALLBACK_ACCENT,
     FONT_HEADING,
@@ -23,18 +34,6 @@ from app.ui.tokens import (
     PLAYER_TEXT,
     WHITE,
 )
-
-if __name__ == "__main__" and not __package__:
-    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    if project_root not in sys.path:
-        sys.path.insert(0, project_root)
-    from main import main
-
-    raise SystemExit(main())
-
-from ..controllers.playback_controller import PlaybackController
-from ..i18n import I18n
-from ..services.song_info_service import SongInfo
 from ..ui_helpers.widgets import ToolTip
 from ..ui_helpers.window_geometry import place_popup
 from ..utils.audio_utils import AudioUtils

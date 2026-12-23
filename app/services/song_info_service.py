@@ -9,6 +9,8 @@ import mutagen
 from mutagen.mp4 import MP4Cover
 from PIL import Image, UnidentifiedImageError
 
+from app.ui.tokens import FALLBACK_COVER_BG
+
 from ..constants import DEFAULT_COVER_ART, FileFormats
 from ..utils.audio_utils import AudioUtils
 
@@ -170,7 +172,7 @@ class SongInfo:
                     return image.copy()
         except Exception:
             pass
-        return Image.new("RGB", size, "#333333")
+        return Image.new("RGB", size, FALLBACK_COVER_BG)
 
     def clear_cache(self) -> None:
         self._metadata_cache.clear()

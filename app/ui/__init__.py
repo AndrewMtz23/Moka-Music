@@ -1,7 +1,11 @@
 """Lazy UI exports so pure tokens can be used without loading the application."""
 
 from importlib import import_module
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .app import MokaMusicApp, iniciar_app
+    from .theme import StyleManager, ThemeMode
 
 __all__ = ["MokaMusicApp", "StyleManager", "ThemeMode", "iniciar_app"]
 

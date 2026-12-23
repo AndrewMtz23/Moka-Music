@@ -179,6 +179,7 @@ DIALOG_SURFACE_ALT = "#f3f4f6"
 FALLBACK_ACCENT = "#2563eb"
 FALLBACK_BG = "#f6f6f4"
 DIALOG_BORDER = "#e5e7eb"
+FALLBACK_COVER_BG = "#333333"
 PLAYER_BG = "#f4f6fb"
 PLAYER_SURFACE_ALT = "#f8fafc"
 PLAYER_TEXT = "#111827"
@@ -248,3 +249,27 @@ def theme_tokens(palette: Mapping[str, str]) -> ThemeTokens:
         info_fg=colors["text_secondary"],
         info_bg=colors["surface_alt"],
     )
+
+
+def contraste(color_a: str, color_b: str) -> float:
+    """Return WCAG sRGB contrast for two opaque six-digit RGB colors."""
+
+    def luminance(color: str) -> float:
+        if (
+            not isinstance(color, str)
+            or len(color) != 7
+            or not color.startswith("#")
+            or any(char not in "0123456789abcdefABCDEF" for char in color[1:])
+        ):
+            raise ValueError("Expected an opaque #RRGGBB color")
+        channels = [int(color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels]
+        return sum(channel * weight for channel, weight in zip(linear, (0.2126, 0.7152, 0.0722), strict=True))
+
+    first, second = luminance(color_a), luminance(color_b)
+    return (max(first, second) + 0.05) / (min(first, second) + 0.05)
+
+
+def tinta_para(fondo: str) -> str:
+    """Choose black or white by the highest contrast, guaranteeing AA."""
+    return BLACK if contraste(BLACK, fondo) >= contraste(WHITE, fondo) else WHITE
