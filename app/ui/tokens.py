@@ -12,6 +12,12 @@ TYPE_SIZES = (11, 12, 13, 15, 17, 22)
 SPACING = (4, 8, 12, 16, 20, 24)
 RADII = {"control": 6, "card": 8, "panel": 10, "dialog": 12}
 CONTROL_HEIGHTS = {"compact": 32, "normal": 36, "transport": 44}
+COMPONENT_BORDER = 1
+FOCUS_BORDER = 2
+COMPONENT_WRAP = 360
+DIALOG_SIZE = (640, 480)
+TOAST_WIDTH = 400
+PREVIEW_SIZE = (1100, 820)
 # Legacy geometry is retained until each screen's redesign.
 BASE_FONT_PT = 10
 SMALL_FONT_PT = 9

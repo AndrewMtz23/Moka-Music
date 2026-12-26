@@ -5,17 +5,19 @@ import sys
 from ctypes import wintypes
 
 
+class MonitorInfo(ctypes.Structure):
+    """Stable native type: ctypes caches pointer types for the process lifetime."""
+
+    _fields_ = [
+        ("size", wintypes.DWORD),
+        ("monitor", wintypes.RECT),
+        ("work", wintypes.RECT),
+        ("flags", wintypes.DWORD),
+    ]
+
+
 def monitor_work_area(anchor):
     if sys.platform == "win32":
-
-        class MonitorInfo(ctypes.Structure):
-            _fields_ = [
-                ("size", wintypes.DWORD),
-                ("monitor", wintypes.RECT),
-                ("work", wintypes.RECT),
-                ("flags", wintypes.DWORD),
-            ]
-
         user = ctypes.WinDLL("user32", use_last_error=True)
         user.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
         user.MonitorFromPoint.restype = wintypes.HANDLE
@@ -23,8 +25,7 @@ def monitor_work_area(anchor):
         user.GetMonitorInfoW.restype = wintypes.BOOL
         point = wintypes.POINT(anchor.winfo_rootx(), anchor.winfo_rooty())
         monitor = user.MonitorFromPoint(point, 2)  # Nearest monitor, including secondary screens.
-        info = MonitorInfo()
-        info.size = ctypes.sizeof(info)
+        info = MonitorInfo(size=ctypes.sizeof(MonitorInfo))
         if user.GetMonitorInfoW(monitor, ctypes.byref(info)):
             return info.work.left, info.work.top, info.work.right, info.work.bottom
     return 0, 0, anchor.winfo_screenwidth(), anchor.winfo_screenheight()

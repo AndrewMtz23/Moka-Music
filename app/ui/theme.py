@@ -462,6 +462,10 @@ class StyleManager:
                     self.root.tk.call(listbox, "configure", *options)
             pending.extend(self.root.tk.splitlist(self.root.tk.call("winfo", "children", path)))
 
+        from .components.base import refresh_components
+
+        refresh_components(self.root, self.current_palette)
+
     def adjust_for_dpi(self) -> None:
         self._setup_base_theme()
         self._create_common_styles()
