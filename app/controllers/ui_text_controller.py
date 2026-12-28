@@ -1,6 +1,7 @@
 from typing import Callable
 
 from ..models import FilterMode
+from ..ui.components.library_table import LibraryTable
 
 TEXT_WIDGET_KEYS: dict[str, tuple[str, str]] = {
     "main_library_frame": ("text", "panel.main_library"),
@@ -66,6 +67,14 @@ class UiTextController:
     def refresh_tree_headings(self, tree) -> None:
         tree.heading("#0", text=self.t("tree.song_name"))
         tree.heading("path", text=self.t("tree.file_path"))
+        if isinstance(tree, LibraryTable):
+            for name, key in (
+                ("num", "library.column_number"),
+                ("title", "preview.title_field"),
+                ("artist", "preview.artist"),
+                ("status", "library.column_status"),
+            ):
+                tree.heading(name, text=self.t(key))
 
     def refresh_sort_widgets(
         self,

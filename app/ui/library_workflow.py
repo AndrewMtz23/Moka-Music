@@ -334,7 +334,7 @@ class LibraryWorkflowMixin:
         self._reorder_drag = {
             "controller": controller,
             "tree": tree,
-            "source": int(item_id),
+            "source": list(tree.get_children()).index(item_id),
             "filename": filename,
         }
 
@@ -366,7 +366,7 @@ class LibraryWorkflowMixin:
         if not target_id:
             return
         source_index = int(drag["source"])
-        target_index = int(target_id)
+        target_index = list(tree.get_children()).index(target_id)
         if source_index == target_index:
             return
 

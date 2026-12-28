@@ -2,6 +2,7 @@ import os
 from typing import Callable, Optional
 
 from ..models import FilterMode, SortMode
+from ..ui.components.library_table import LibraryTable
 from ..ui_helpers.widgets import LibraryListbox
 
 QUALITY_BADGE_FILTERS = {
@@ -57,13 +58,25 @@ class LibraryUiController:
                     "tags": (filename, row_tag, *issue_tags, *lock_tags),
                 }
             )
+            if isinstance(tree, LibraryTable):
+                metadata = track.metadata if track else {}
+                title = str(metadata.get("title", "") or self.short_name(filename))
+                states = [self.t(f"library.issue.{key}") for key in issue_keys]
+                if lock_tags:
+                    states.append(self.t("library.track_locked"))
+                rows[-1]["values"] = (
+                    *rows[-1]["values"],
+                    title,
+                    metadata.get("artist", ""),
+                    " · ".join(states) or self.t("component.demo_success"),
+                )
         if not files:
             message = self.empty_library_message(controller, panel)
             rows.append({"text": message, "values": ("", ""), "tags": ("placeholder",)})
             self._show_empty_state(panel, message)
         else:
             self._hide_empty_state(panel)
-        if isinstance(tree, LibraryListbox):
+        if isinstance(tree, (LibraryListbox, LibraryTable)):
             self.apply_tree_colors(tree)
             tree.sync_items(rows)
         else:

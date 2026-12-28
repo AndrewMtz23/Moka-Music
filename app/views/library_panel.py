@@ -6,13 +6,13 @@ from typing import Callable
 
 from ..controllers.metadata_controller import MetadataController
 from ..models import FilterMode
-from ..ui_helpers.widgets import LibraryListbox
+from ..ui.components.library_table import LibraryTable
 
 
 @dataclass
 class LibraryPanelBundle:
     frame: ttk.LabelFrame
-    tree: LibraryListbox
+    tree: LibraryTable
     select_button: ttk.Button
     search_label: ttk.Label
     filter_label: ttk.Label
@@ -63,18 +63,18 @@ def build_library_panel(
     style_manager,
     sort_options: list[str],
     filter_options: list[str],
-    on_select_folder: Callable[[MetadataController, LibraryListbox], None],
-    on_song_select: Callable[[MetadataController, LibraryListbox], None],
-    on_play_selected: Callable[[MetadataController, LibraryListbox], None],
+    on_select_folder: Callable[[MetadataController, LibraryTable], None],
+    on_song_select: Callable[[MetadataController, LibraryTable], None],
+    on_play_selected: Callable[[MetadataController, LibraryTable], None],
     on_start_reorder,
     on_finish_reorder,
     on_context_menu,
-    on_sort: Callable[[MetadataController, LibraryListbox, str], None],
-    on_refresh: Callable[[MetadataController, LibraryListbox], None],
-    on_action: Callable[[MetadataController, LibraryListbox], None],
-    on_clear_folder: Callable[[MetadataController, LibraryListbox], None],
-    on_refresh_folder: Callable[[MetadataController, LibraryListbox], None],
-    on_delete_selected: Callable[[MetadataController, LibraryListbox], None],
+    on_sort: Callable[[MetadataController, LibraryTable, str], None],
+    on_refresh: Callable[[MetadataController, LibraryTable], None],
+    on_action: Callable[[MetadataController, LibraryTable], None],
+    on_clear_folder: Callable[[MetadataController, LibraryTable], None],
+    on_refresh_folder: Callable[[MetadataController, LibraryTable], None],
+    on_delete_selected: Callable[[MetadataController, LibraryTable], None],
     extra_action_text: str = "",
     on_extra_action: Callable[[], None] | None = None,
     second_extra_action_text: str = "",
@@ -192,28 +192,20 @@ def build_library_panel(
     scrollbar_frame.rowconfigure(0, weight=1)
 
     colors = style_manager.get_theme_colors()
-    tree = LibraryListbox(
-        scrollbar_frame,
-        font=style_manager.base_font,
-        background=colors["surface"],
-        foreground=colors["text"],
-        selectbackground=colors["highlight"],
-        selectforeground=colors["highlight_text"],
-        height=13,
-    )
+    tree = LibraryTable(scrollbar_frame, checkboxes=not is_main, height=13)
     tree.grid(row=0, column=0, sticky="nsew")
-    tree.lock_gutter.grid(row=0, column=1, sticky="ns")
-    tree.heading("#0", text=t("tree.song_name"))
-    tree.heading("num", text="#")
-    tree.heading("path", text=t("tree.file_path"))
-    tree.column("#0", width=260, anchor="w", minwidth=160, stretch=True)
-    tree.column("num", width=44, anchor="center", minwidth=44, stretch=False)
-    tree.column("path", width=520, anchor="w", minwidth=260, stretch=True)
+    for name, key in (
+        ("num", "library.column_number"),
+        ("title", "preview.title_field"),
+        ("artist", "preview.artist"),
+        ("status", "library.column_status"),
+    ):
+        tree.heading(name, text=t(key))
 
     scrollbar = ttk.Scrollbar(scrollbar_frame, orient="vertical", command=tree.yview)
     horizontal_scrollbar = ttk.Scrollbar(scrollbar_frame, orient="horizontal", command=tree.xview)
     tree.configure(yscrollcommand=scrollbar.set, xscrollcommand=horizontal_scrollbar.set)
-    scrollbar.grid(row=0, column=2, sticky="ns")
+    scrollbar.grid(row=0, column=1, sticky="ns")
     horizontal_scrollbar.grid(row=1, column=0, sticky="ew")
 
     empty_state_frame = tk.Frame(scrollbar_frame, background=colors["surface"], borderwidth=0)
