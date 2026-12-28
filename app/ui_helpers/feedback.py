@@ -1,23 +1,8 @@
 from __future__ import annotations
 
 import tkinter as tk
+from collections.abc import Callable
 from tkinter import ttk
-
-from app.ui.tokens import (
-    FONT_UI,
-    TOAST_ERROR_BG,
-    TOAST_ERROR_BORDER,
-    TOAST_ERROR_TEXT,
-    TOAST_INFO_BG,
-    TOAST_INFO_BORDER,
-    TOAST_INFO_TEXT,
-    TOAST_SUCCESS_BG,
-    TOAST_SUCCESS_BORDER,
-    TOAST_SUCCESS_TEXT,
-    TOAST_WARNING_BG,
-    TOAST_WARNING_BORDER,
-    TOAST_WARNING_TEXT,
-)
 
 
 class ProgressDialog:
@@ -90,39 +75,22 @@ class ProgressDialog:
         self.window.geometry(f"+{x}+{y}")
 
 
-def show_toast(root, message: str, *, kind: str = "success", duration_ms: int = 2800) -> None:
-    colors = {
-        "success": (TOAST_SUCCESS_BG, TOAST_SUCCESS_TEXT, TOAST_SUCCESS_BORDER),
-        "warning": (TOAST_WARNING_BG, TOAST_WARNING_TEXT, TOAST_WARNING_BORDER),
-        "error": (TOAST_ERROR_BG, TOAST_ERROR_TEXT, TOAST_ERROR_BORDER),
-        "info": (TOAST_INFO_BG, TOAST_INFO_TEXT, TOAST_INFO_BORDER),
-    }
-    background, foreground, border = colors.get(kind, colors["info"])
-    toast = tk.Toplevel(root)
-    toast.overrideredirect(True)
-    toast.attributes("-topmost", True)
+def show_toast(
+    root,
+    message: str,
+    *,
+    kind: str = "success",
+    duration_ms: int = 5000,
+    action_label: str = "",
+    action: Callable[[], None] | None = None,
+    translate: Callable[..., str] | None = None,
+) -> None:
+    """Use the owner's shared queue, preserving existing notification callers."""
+    from app.ui.components.notifications import ToastHost
 
-    label = tk.Label(
-        toast,
-        text=message,
-        background=background,
-        foreground=foreground,
-        borderwidth=1,
-        relief="solid",
-        padx=14,
-        pady=10,
-        font=(FONT_UI, 10),
-        wraplength=360,
-        justify="left",
-        highlightthickness=1,
-        highlightbackground=border,
-    )
-    label.pack()
-    toast.update_idletasks()
-
-    width = toast.winfo_reqwidth()
-    height = toast.winfo_reqheight()
-    x = root.winfo_rootx() + root.winfo_width() - width - 28
-    y = root.winfo_rooty() + root.winfo_height() - height - 28
-    toast.geometry(f"+{max(0, x)}+{max(0, y)}")
-    toast.after(duration_ms, toast.destroy)
+    host = getattr(root, "toast_host", None)
+    if host is None:
+        host = ToastHost(root, translate=translate)
+    elif translate is not None:
+        host.translate = translate
+    host.show(message, kind=kind, duration_ms=duration_ms, action_label=action_label, action=action)

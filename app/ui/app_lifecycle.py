@@ -365,7 +365,7 @@ class AppLifecycleMixin:
         )
 
     def _show_toast(self, message: str, *, kind: str = "success") -> None:
-        show_toast(self.root, message, kind=kind)
+        show_toast(self.root, message, kind=kind, translate=self.t)
 
     def _show_quality_report(self) -> None:
         sections: list[str] = []
