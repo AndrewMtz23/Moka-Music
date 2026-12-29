@@ -703,7 +703,8 @@ class AppLifecycleMixin:
         """Refresh native widgets as well as ttk styles after palette changes."""
         colors = self.style_manager.get_theme_colors()
         for panel in self._library_panels:
-            panel["tree"].configure(font=self.style_manager.base_font)
+            if panel["tree"].winfo_class() != "Treeview":
+                panel["tree"].configure(font=self.style_manager.base_font)
             self._apply_tree_colors(panel["tree"])
             self._library_ui_controller().apply_empty_state_colors(panel)
             self._refresh_search_placeholder(panel)

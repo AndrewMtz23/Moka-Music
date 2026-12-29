@@ -6,8 +6,10 @@ from tkinter import ttk
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from app.ui.app_lifecycle import AppLifecycleMixin
 from app.ui.components.library_table import LibraryTable
 from app.ui.library_workflow import LibraryWorkflowMixin
+from app.ui.theme import StyleManager
 from app.utils.ui_formatting import filename_from_tree_item
 
 
@@ -94,6 +96,20 @@ class LibraryTableTests(unittest.TestCase):
         LibraryWorkflowMixin._start_reorder_drag(workflow, SimpleNamespace(y=box[1] + 1), object(), self.tree)
         self.assertEqual(workflow._reorder_drag["source"], 1)
         self.assertEqual(workflow._reorder_drag["filename"], "b")
+
+    def test_application_theme_refresh_accepts_native_table(self):
+        manager = StyleManager(self.root)
+        app = SimpleNamespace(
+            style_manager=manager,
+            _library_panels=[{"tree": self.tree}],
+            menu_controller=None,
+            _apply_tree_colors=lambda _tree: None,
+            _library_ui_controller=lambda: SimpleNamespace(apply_empty_state_colors=lambda _panel: None),
+            _refresh_search_placeholder=lambda _panel: None,
+        )
+        manager.set_theme("dark")
+        AppLifecycleMixin._refresh_theme_widgets(app)
+        self.assertEqual(ttk.Style(self.root).lookup("Treeview", "background"), manager.get_theme_colors()["surface"])
 
 
 if __name__ == "__main__":
