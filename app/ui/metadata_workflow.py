@@ -206,7 +206,7 @@ class MetadataWorkflowMixin:
             for field in fields
         }
 
-    def _show_edit_metadata_modal(self) -> None:
+    def _show_edit_metadata_modal(self, initial_field: str | None = None) -> None:
         target = self._metadata_apply_controller().preview_target(
             controller=self._preview_controller,
             filename=self._preview_filename,
@@ -239,6 +239,7 @@ class MetadataWorkflowMixin:
             target.current_song,
             selected_count=selected_count,
             is_batch_edit=edit_folder,
+            **({"initial_field": initial_field} if initial_field is not None else {}),
         )
         if metadata is None:
             return

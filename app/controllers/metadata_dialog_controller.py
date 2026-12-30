@@ -36,6 +36,7 @@ class MetadataDialogController:
         *,
         selected_count: int,
         is_batch_edit: bool,
+        initial_field: str | None = None,
     ) -> Optional[dict[str, str]]:
         return request_metadata_edit(
             parent,
@@ -44,6 +45,7 @@ class MetadataDialogController:
             current_song,
             selected_count=selected_count,
             is_batch_edit=is_batch_edit,
+            **({"initial_field": initial_field} if initial_field is not None else {}),
         )
 
     def request_batch(self, parent, *, selected_count: int) -> Optional[dict[str, str]]:

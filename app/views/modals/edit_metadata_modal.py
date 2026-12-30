@@ -15,6 +15,7 @@ def request_metadata_edit(
     *,
     selected_count: int,
     is_batch_edit: bool,
+    initial_field: str | None = None,
 ) -> Optional[dict[str, str]]:
     modal = tk.Toplevel(parent)
     modal.title(translator("metadata_edit.title"))
@@ -42,6 +43,7 @@ def request_metadata_edit(
 
     apply_vars: dict[str, tk.BooleanVar] = {}
     edit_vars: dict[str, tk.StringVar] = {}
+    entries: dict[str, ttk.Entry] = {}
 
     def mark_field_for_apply(field: str) -> None:
         if field in apply_vars:
@@ -68,6 +70,7 @@ def request_metadata_edit(
         )
         edit_vars[field] = tk.StringVar(value=str(current_song.get(field, "") or ""))
         entry = ttk.Entry(container, textvariable=edit_vars[field], width=54)
+        entries[field] = entry
         if is_batch_edit:
             entry.bind("<FocusIn>", lambda _event, field=field: mark_field_for_apply(field), add="+")
             edit_vars[field].trace_add("write", lambda *_args, field=field: mark_field_for_apply(field))
@@ -109,5 +112,8 @@ def request_metadata_edit(
 
     modal.columnconfigure(0, weight=1)
     container.columnconfigure(2 if is_batch_edit else 1, weight=1)
+    if initial_field in entries:
+        modal.wait_visibility()
+        entries[initial_field].focus_force()
     modal.wait_window()
     return result

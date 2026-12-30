@@ -9,6 +9,8 @@ SUPPORTED_LANGUAGES: Final[tuple[LanguageCode, ...]] = ("es", "en")
 
 TRANSLATIONS: Final[dict[LanguageCode, dict[str, str]]] = {
     "es": {
+        "preview.add_field": "+ Añadir",
+        "preview.show_in_folder": "Mostrar en la carpeta",
         "library.column_number": "Nº",
         "library.column_status": "Estado",
         "library.track_locked": "🔒 Bloqueado",
@@ -1084,6 +1086,8 @@ TRANSLATIONS: Final[dict[LanguageCode, dict[str, str]]] = {
         "validation.metadata_valid": "Metadatos válidos.",
     },
     "en": {
+        "preview.add_field": "+ Add",
+        "preview.show_in_folder": "Show in folder",
         "library.column_number": "No.",
         "library.column_status": "Status",
         "library.track_locked": "🔒 Locked",

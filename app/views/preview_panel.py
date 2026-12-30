@@ -7,13 +7,28 @@ from typing import Any, Callable, Optional
 
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
-from app.ui.tokens import FALLBACK_SURFACE_ALT, FONT_UI, MUTED_INK
+from app.ui.tokens import FALLBACK_SURFACE_ALT, FONT_MONO, FONT_UI, MUTED_INK, PREVIEW_COVER_SIZE, SPACING, TYPE_SIZES
 
 from ..i18n import I18n
 from ..services.audio_quality_service import format_audio_quality
+from ..ui.components import Button
+from ..utils.audio_utils import AudioUtils
 from ..utils.text_cleanup import remove_feature_text
 
-COVER_SIZE = 112
+COVER_SIZE = PREVIEW_COVER_SIZE
+
+
+class MetadataValue(Button):  # pylint: disable=too-many-ancestors
+    """An empty field is a keyboard-operable shortcut; filled fields are text."""
+
+    def __init__(self, parent: tk.Misc, *, command: Callable[[], None]) -> None:
+        self.is_missing = False
+        super().__init__(parent, text="-", variant="ghost", command=command)
+        self.configure(padx=0, pady=0, borderwidth=0, width=1, anchor="w", takefocus=False)
+
+    def refresh_theme(self) -> None:
+        super().refresh_theme()
+        self.configure(foreground=self.palette["warning"] if self.is_missing else self.palette["text"])
 
 
 class PreviewPanel(ttk.Frame):
@@ -33,10 +48,15 @@ class PreviewPanel(ttk.Frame):
         self.cover_image: Optional[ImageTk.PhotoImage] = None
         self.default_cover: Optional[ImageTk.PhotoImage] = None
         self._theme_palette: dict[str, str] = {}
+        self.info_canvas: Optional[tk.Canvas] = None
         self.on_save_requested: Optional[Callable[[], None]] = None
         self.on_cover_requested: Optional[Callable[[], None]] = None
         self.on_clear_metadata_requested: Optional[Callable[[], None]] = None
         self.on_edit_metadata_requested: Optional[Callable[[], None]] = None
+        self.on_edit_field_requested: Optional[Callable[[str], None]] = None
+        self.on_show_file_requested: Callable[[str], None] = lambda _path: None
+        self.subtitle_label: Optional[ttk.Label] = None
+        self.show_file_button: Optional[Button] = None
 
         self._setup_ui()
         self._create_default_cover()
@@ -80,33 +100,42 @@ class PreviewPanel(ttk.Frame):
             self.edit_labels = {}
 
     def _create_info_section(self, parent) -> None:
-        title_frame = ttk.Frame(parent)
-        title_frame.pack(fill="x", pady=(0, 12))
-
         self.title_label = ttk.Label(
-            title_frame,
-            text=self.t("preview.no_song"),
-            font=(FONT_UI, 12, "bold"),
+            parent, text=self.t("preview.no_song"), font=(FONT_UI, -TYPE_SIZES[4], "bold"), anchor="w"
         )
-        self.title_label.pack(side="left", anchor="w", fill="x", expand=True)
-
-        self.clear_metadata_button = ttk.Button(
-            title_frame,
-            text=self._action_text("preview.clear_metadata", "\u232b"),
+        self.title_label.pack(fill="x", pady=(0, SPACING[0]))
+        self.subtitle_label = ttk.Label(parent, anchor="w")
+        self.subtitle_label.pack(fill="x", pady=(0, SPACING[1]))
+        actions = ttk.Frame(parent)
+        actions.pack(fill="x", pady=(0, SPACING[1]))
+        self.edit_metadata_button = Button(
+            actions, text=self.t("preview.edit_metadata"), command=self._emit_edit_metadata_requested
+        )
+        self.edit_metadata_button.pack(side="left")
+        self.clear_metadata_button = Button(
+            actions,
+            text=self.t("preview.clear_metadata"),
+            variant="danger",
             command=self._emit_clear_metadata_requested,
-            style="Secondary.TButton",
         )
-        self.clear_metadata_button.pack(side="right", padx=(8, 0))
+        self.clear_metadata_button.pack(side="left", padx=SPACING[1])
+        parent.bind("<Configure>", lambda event: self.title_label.configure(wraplength=max(1, event.width)), add="+")
 
-        self.edit_metadata_button = ttk.Button(
-            title_frame,
-            text=self._action_text("preview.edit_metadata", "\u270e"),
-            command=self._emit_edit_metadata_requested,
+        data_frame = ttk.Frame(parent)
+        data_frame.pack(fill="both", expand=True)
+        self.info_canvas = tk.Canvas(data_frame, height=1, width=1, highlightthickness=0)
+        scrollbar = ttk.Scrollbar(data_frame, orient="vertical", command=self.info_canvas.yview)
+        scrollbar.pack(side="right", fill="y")
+        self.info_canvas.pack(side="left", fill="both", expand=True)
+        self.info_canvas.configure(yscrollcommand=scrollbar.set)
+        info_container = ttk.Frame(self.info_canvas)
+        body_window = self.info_canvas.create_window(0, 0, window=info_container, anchor="nw")
+        self.info_canvas.bind(
+            "<Configure>", lambda event: self.info_canvas.itemconfigure(body_window, width=event.width)
         )
-        self.edit_metadata_button.pack(side="right", padx=(8, 0))
-
-        info_container = ttk.Frame(parent)
-        info_container.pack(fill="both", expand=True)
+        info_container.bind(
+            "<Configure>", lambda _event: self.info_canvas.configure(scrollregion=self.info_canvas.bbox("all"))
+        )
         info_container.columnconfigure(1, weight=1)
         info_container.columnconfigure(3, weight=1)
 
@@ -128,7 +157,12 @@ class PreviewPanel(ttk.Frame):
         for row, column, label_key, field_name, value_span in field_layout:
             label = ttk.Label(info_container, text=f"{self.t(label_key)}:", anchor="w")
             label.grid(row=row, column=column, sticky="nw", padx=(0, 6), pady=2)
-            value_label = ttk.Label(info_container, text="-", anchor="w", justify="left")
+            if field_name in ("artist", "album_artist", "album", "year", "genre", "track_number", "comment"):
+                value_label = MetadataValue(
+                    info_container, command=lambda field=field_name: self._edit_missing_field(field)
+                )
+            else:
+                value_label = ttk.Label(info_container, text="-", anchor="w", justify="left")
             value_label.grid(
                 row=row,
                 column=column + 1,
@@ -139,7 +173,18 @@ class PreviewPanel(ttk.Frame):
             )
             self.field_name_labels[field_name] = label
             self.info_labels[field_name] = value_label
+            for widget in (label, value_label):
+                widget.bind(
+                    "<MouseWheel>", lambda event: self.info_canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
+                )
+            value_label.bind("<FocusIn>", lambda event: self._reveal_field(event.widget), add="+")
         info_container.bind("<Configure>", self._update_info_wraplengths, add="+")
+        self.info_labels["file_name"].configure(font=(FONT_MONO, -TYPE_SIZES[1]))
+        self.show_file_button = Button(
+            parent, text=self.t("preview.show_in_folder"), variant="ghost", command=self._show_file
+        )
+        self.show_file_button.configure(padx=0, pady=0, state="disabled")
+        self.show_file_button.pack(side="bottom", anchor="e", pady=SPACING[0], before=data_frame)
 
     def _create_editor_section(self, parent) -> None:
         self.editor_frame = ttk.LabelFrame(parent, text=self.t("preview.editor_title"))
@@ -265,6 +310,7 @@ class PreviewPanel(ttk.Frame):
 
     def refresh_theme(self, palette: dict[str, str]) -> None:
         self._theme_palette = dict(palette)
+        self.info_canvas.configure(background=palette["surface"])
         has_artwork = (
             self.cover_image is not None
             and self.cover_image is not self.default_cover
@@ -316,6 +362,7 @@ class PreviewPanel(ttk.Frame):
             self.clear_people_button.configure(text=self.t("preview.clear_people"))
             self.clear_optional_button.configure(text=self.t("preview.clear_optional"))
         self.cover_hint_label.configure(text=self.t("preview.cover_drop_hint"))
+        self.show_file_button.configure(text=self.t("preview.show_in_folder"))
         self.clear_metadata_button.configure(text=self._action_text("preview.clear_metadata", "\u232b"))
         self.edit_metadata_button.configure(text=self._action_text("preview.edit_metadata", "\u270e"))
         if self.current_song_data:
@@ -334,6 +381,12 @@ class PreviewPanel(ttk.Frame):
             or self.t("preview.unknown_title")
         )
         self.title_label.configure(text=title)
+        self.subtitle_label.configure(
+            text=" · ".join(
+                str(song_data.get(key, "") or "") for key in ("artist", "album", "year") if song_data.get(key)
+            )
+        )
+        self.show_file_button.configure(state="normal" if song_data.get("file_path") else "disabled")
 
         info_mapping = {
             "artist": song_data.get("artist", ""),
@@ -349,7 +402,15 @@ class PreviewPanel(ttk.Frame):
         }
 
         for field, value in info_mapping.items():
-            self.info_labels[field].configure(text=value or "-")
+            label = self.info_labels[field]
+            if isinstance(label, MetadataValue):
+                label.is_missing = not str(value).strip()
+                label.configure(
+                    text=self.t("preview.add_field") if label.is_missing else str(value), takefocus=label.is_missing
+                )
+                label.refresh_theme()
+            else:
+                label.configure(text=value or "-")
         self._update_info_wraplengths()
 
         for field in self.edit_vars:
@@ -379,20 +440,40 @@ class PreviewPanel(ttk.Frame):
             self.cover_label.configure(image=self.default_cover, text="")
 
     def _format_duration(self, duration_seconds: float) -> str:
-        if not duration_seconds or duration_seconds <= 0:
-            return "0:00"
-        try:
-            minutes = int(duration_seconds // 60)
-            seconds = int(duration_seconds % 60)
-            return f"{minutes}:{seconds:02d}"
-        except (TypeError, ValueError):
-            return "0:00"
+        return AudioUtils.format_time(duration_seconds)
+
+    def _edit_missing_field(self, field: str) -> None:
+        """Pass an empty field to the existing metadata workflow without changing scope."""
+        value = (self.current_song_data or {}).get(field)
+        if self.current_song_data and (value is None or not str(value).strip()):
+            if self.on_edit_field_requested:
+                self.on_edit_field_requested(field)
+
+    def _reveal_field(self, widget: tk.Misc) -> None:
+        """Bring a keyboard-focused field into the compact preview viewport."""
+        container = widget.master
+        top = widget.winfo_rooty() - container.winfo_rooty()
+        start = self.info_canvas.canvasy(0)
+        if top < start or top + widget.winfo_height() > start + self.info_canvas.winfo_height():
+            self.info_canvas.yview_moveto(top / max(1, container.winfo_height()))
+
+    def _show_file(self) -> None:
+        """Reveal only the current song path through the application callback."""
+        path = str((self.current_song_data or {}).get("file_path", ""))
+        if path:
+            self.on_show_file_requested(path)
 
     def clear_preview(self) -> None:
         self.current_song_data = None
+        self.subtitle_label.configure(text="")
+        self.show_file_button.configure(state="disabled")
         self.title_label.configure(text=self.t("preview.no_song"))
         for label in self.info_labels.values():
             label.configure(text="-")
+            if isinstance(label, MetadataValue):
+                label.is_missing = False
+                label.configure(takefocus=False)
+                label.refresh_theme()
         self.cover_label.configure(image=self.default_cover, text="")
         for variable in self.edit_vars.values():
             variable.set("")

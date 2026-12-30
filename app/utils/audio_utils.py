@@ -37,6 +37,8 @@ class AudioUtils:
             if seconds < 0:
                 return "00:00"
 
+            if precision != "exact":
+                seconds = round(seconds)
             hours = int(seconds // 3600)
             minutes = int((seconds % 3600) // 60)
             secs = seconds % 60

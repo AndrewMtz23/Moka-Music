@@ -32,6 +32,7 @@ from ..services.online_metadata_service import MusicBrainzClient
 from ..services.song_info_service import SongInfo
 from ..services.youtube_download_service import download_youtube_audio
 from ..ui_helpers.file_dialogs import FileHandler
+from ..ui_helpers.pane_layout import keep_proportions
 from ..utils import themed_messagebox as messagebox
 from ..views.audio_editor_dashboard import AudioEditorDashboard
 from ..views.library_panel import build_library_panel
@@ -391,6 +392,10 @@ class MokaMusicApp(AppLifecycleMixin, MetadataWorkflowMixin, LibraryWorkflowMixi
         self.preview.on_cover_requested = self._select_preview_cover
         self.preview.on_clear_metadata_requested = self._show_clear_metadata_modal
         self.preview.on_edit_metadata_requested = self._show_edit_metadata_modal
+        self.preview.on_edit_field_requested = self._show_edit_metadata_modal
+        self.preview.on_show_file_requested = lambda path: self._open_path_or_show(
+            Path(path).parent, self.t("file.path_not_folder")
+        )
         self._register_cover_drop_target()
 
         self.player = PlayerControls(
@@ -415,6 +420,9 @@ class MokaMusicApp(AppLifecycleMixin, MetadataWorkflowMixin, LibraryWorkflowMixi
         except tk.TclError:
             main_paned.add(top_area)
             main_paned.add(lower_panel)
+        keep_proportions(main_paned, horizontal=False, initial_ratio=0.52)
+        keep_proportions(self.top_library_panel, horizontal=True, initial_ratio=0.5)
+        keep_proportions(bottom_panel, horizontal=True, initial_ratio=0.6)
 
     def _toggle_global_metadata_view(self) -> None:
         self._set_global_metadata_view(not self._global_metadata_view_active)
