@@ -141,6 +141,7 @@ class AppLifecycleMixin:
         return [
             self.t("sort.by_track_number"),
             self.t("sort.manual"),
+            self.t("sort.by_title"),
             self.t("sort.by_name"),
             self.t("sort.by_artist"),
             self.t("sort.by_album"),
@@ -153,6 +154,9 @@ class AppLifecycleMixin:
     def _filter_options(self) -> list[str]:
         return [
             self.t("filter.all"),
+            self.t("filter.irregular_name"),
+            self.t("filter.metadata_review"),
+            self.t("filter.with_warnings"),
             self.t("filter.missing_artist"),
             self.t("filter.missing_album"),
             self.t("filter.missing_year"),
@@ -170,6 +174,9 @@ class AppLifecycleMixin:
     def _filter_text_for_mode(self, mode: FilterMode) -> str:
         mapping = {
             FilterMode.ALL: self.t("filter.all"),
+            FilterMode.IRREGULAR_NAME: self.t("filter.irregular_name"),
+            FilterMode.METADATA_REVIEW: self.t("filter.metadata_review"),
+            FilterMode.WITH_WARNINGS: self.t("filter.with_warnings"),
             FilterMode.MISSING_ARTIST: self.t("filter.missing_artist"),
             FilterMode.MISSING_ALBUM: self.t("filter.missing_album"),
             FilterMode.MISSING_YEAR: self.t("filter.missing_year"),
@@ -188,6 +195,9 @@ class AppLifecycleMixin:
     def _filter_mode_from_text(self, value: str) -> FilterMode:
         mapping = {
             self.t("filter.all"): FilterMode.ALL,
+            self.t("filter.irregular_name"): FilterMode.IRREGULAR_NAME,
+            self.t("filter.metadata_review"): FilterMode.METADATA_REVIEW,
+            self.t("filter.with_warnings"): FilterMode.WITH_WARNINGS,
             self.t("filter.missing_artist"): FilterMode.MISSING_ARTIST,
             self.t("filter.missing_album"): FilterMode.MISSING_ALBUM,
             self.t("filter.missing_year"): FilterMode.MISSING_YEAR,
@@ -206,6 +216,7 @@ class AppLifecycleMixin:
     def _sort_text_for_mode(self, mode: SortMode) -> str:
         mapping = {
             SortMode.MANUAL: self.t("sort.manual"),
+            SortMode.TITLE: self.t("sort.by_title"),
             SortMode.FILENAME: self.t("sort.by_name"),
             SortMode.ARTIST: self.t("sort.by_artist"),
             SortMode.ALBUM: self.t("sort.by_album"),
@@ -220,6 +231,7 @@ class AppLifecycleMixin:
     def _sort_mode_from_text(self, value: str) -> SortMode:
         mapping = {
             self.t("sort.manual"): SortMode.MANUAL,
+            self.t("sort.by_title"): SortMode.TITLE,
             self.t("sort.by_name"): SortMode.FILENAME,
             self.t("sort.by_artist"): SortMode.ARTIST,
             self.t("sort.by_album"): SortMode.ALBUM,

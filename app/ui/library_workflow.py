@@ -454,13 +454,12 @@ class LibraryWorkflowMixin:
         self._library_ui_controller().apply_tree_colors(tree)
 
     def _sort_files(self, controller: MetadataController, tree, sort_option: str) -> None:
-        controller.set_sort_mode(SortMode.TRACK_NUMBER)
-        self._set_sort_widget_for_controller(controller, SortMode.TRACK_NUMBER)
+        mode = self._sort_mode_from_text(sort_option)
+        controller.set_sort_mode(mode)
+        self._set_sort_widget_for_controller(controller, mode)
         self._refresh_library_tree(controller, tree)
 
     def _refresh_library_tree(self, controller: MetadataController, tree) -> None:
-        controller.set_sort_mode(SortMode.TRACK_NUMBER)
-        self._set_sort_widget_for_controller(controller, SortMode.TRACK_NUMBER)
         panel_name = self._library_debug_name(controller, tree)
         panel = self._get_library_panel(controller, tree)
         query = self._panel_search_query(panel) if panel else ""

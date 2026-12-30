@@ -11,6 +11,7 @@ class SortMode(Enum):
     BITRATE = auto()
     DATE_ADDED = auto()
     LAST_PLAYED = auto()
+    TITLE = auto()
 
 
 class FilterMode(Enum):
@@ -27,3 +28,7 @@ class FilterMode(Enum):
     BITRATE_320 = auto()
     POSSIBLY_CORRUPT = auto()
     UNPLAYED = auto()
+
+    WITH_WARNINGS = auto()
+    METADATA_REVIEW = auto()
+    IRREGULAR_NAME = auto()

@@ -25,6 +25,8 @@ def sort_files(
         return sorted_files
     if mode == SortMode.FILENAME:
         sorted_files.sort(key=natural_filename_key)
+    elif mode == SortMode.TITLE:
+        sorted_files.sort(key=lambda value: metadata_sort_value(value, metadata_cache, "title"))
     elif mode == SortMode.ARTIST:
         sorted_files.sort(key=lambda value: metadata_sort_value(value, metadata_cache, "artist"))
     elif mode == SortMode.ALBUM:

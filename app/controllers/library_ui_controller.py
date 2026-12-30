@@ -2,6 +2,7 @@ import os
 from typing import Callable, Optional
 
 from ..models import FilterMode, SortMode
+from ..services.library_review_service import calculate_states
 from ..ui.components.library_table import LibraryTable
 from ..ui_helpers.widgets import LibraryListbox
 
@@ -61,7 +62,7 @@ class LibraryUiController:
             if isinstance(tree, LibraryTable):
                 metadata = track.metadata if track else {}
                 title = str(metadata.get("title", "") or self.short_name(filename))
-                states = [self.t(f"library.issue.{key}") for key in issue_keys]
+                states = [self.t(f"library.issue.{key}") for key in calculate_states(filename, issue_keys)]
                 if lock_tags:
                     states.append(self.t("library.track_locked"))
                 rows[-1]["values"] = (

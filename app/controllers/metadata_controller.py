@@ -15,6 +15,7 @@ from ..services.backup_service import (
     write_metadata_backup,
 )
 from ..services.library_cache_service import LibraryCache
+from ..services.library_review_service import calculate_states
 from ..services.library_service import duplicate_filenames, quality_report, sort_files
 from ..services.library_service import filter_files as filter_library_files
 from ..services.library_stats_service import build_library_stats
@@ -682,15 +683,34 @@ class MetadataController:
         self._apply_sorting()
         return ActionResult.ok("", data={"shifted_filenames": shifted})
 
+    def review_snapshot(self) -> dict[str, tuple[str, ...]]:
+        """Classify the current library using cached issues and duplicates."""
+        duplicates = self.duplicate_filenames()
+        return {
+            filename: calculate_states(filename, self.issue_keys_for_file(filename, duplicates))
+            for filename in self.archivos
+        }
+
     def filter_files(self, query: str = "", mode: FilterMode = FilterMode.ALL) -> list[str]:
-        return filter_library_files(
+        review_filters = {
+            FilterMode.WITH_WARNINGS: None,
+            FilterMode.METADATA_REVIEW: "metadata",
+            FilterMode.IRREGULAR_NAME: "irregular_name",
+            FilterMode.DUPLICATES: "duplicate",
+        }
+        files = filter_library_files(
             self.archivos,
             self._metadata_cache,
             query,
-            mode,
+            FilterMode.ALL if mode in review_filters else mode,
             has_cover_art=self._has_cover_art,
             played_paths=self._played_paths,
         )
+        if mode in review_filters:
+            snapshot = self.review_snapshot()
+            state = review_filters[mode]
+            return [name for name in files if (state in snapshot[name] if state else snapshot[name] != ("ready",))]
+        return files
 
     def _has_cover_art(self, filename: str) -> bool:
         if filename in self._cover_cache:
@@ -759,7 +779,7 @@ class MetadataController:
             issues.append("missing_album")
         if not str(metadata.get("year", "") or "").strip():
             issues.append("missing_year")
-        track_value = str(metadata.get("track_number", "") or "").strip()
+        track_value = str(metadata.get("track_number", "")).strip()
         try:
             missing_track = not track_value or int(track_value) < 0
         except ValueError:
