@@ -221,6 +221,8 @@ class LibraryUiController:
         return str(search_var.get()).strip() if search_var is not None else ""
 
     def update_result_label(self, panel: dict[str, object]) -> None:
+        if panel.get("chrome") is not None:
+            panel["chrome"].refresh(self.t)
         controller = panel["controller"]
         tree = panel["tree"]
         label = panel["result_label"]

@@ -7,6 +7,8 @@ from typing import Callable
 from ..controllers.metadata_controller import MetadataController
 from ..models import FilterMode
 from ..ui.components.library_table import LibraryTable
+from ..ui.tokens import SPACING
+from .library_chrome import LibraryChrome
 
 
 @dataclass
@@ -34,10 +36,12 @@ class LibraryPanelBundle:
     second_extra_button: ttk.Button | None = None
     transfer_button: ttk.Button | None = None
     youtube_download_button: ttk.Button | None = None
+    chrome: LibraryChrome | None = None
 
     def panel_state(self, controller: MetadataController) -> dict[str, object]:
         return {
             "controller": controller,
+            "chrome": self.chrome,
             "tree": self.tree,
             "search_var": self.search_var,
             "search_entry": self.search_entry,
@@ -83,6 +87,9 @@ def build_library_panel(
     download_action_text: str = "",
     on_download_action: Callable[[], None] | None = None,
 ) -> LibraryPanelBundle:
+    style = ttk.Style(parent)
+    for name in ("Library.Secondary.TButton", "Library.Accent.TButton"):
+        style.configure(name, padding=(SPACING[1], SPACING[0]))
     frame = ttk.LabelFrame(parent, text=title)
     try:
         parent.add(frame, weight=3 if is_main else 2)
@@ -90,10 +97,10 @@ def build_library_panel(
         parent.add(frame)
 
     frame.columnconfigure(0, weight=1)
-    frame.rowconfigure(2, weight=1)
+    frame.rowconfigure(5, weight=1)
 
     toolbar = ttk.Frame(frame)
-    toolbar.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+    toolbar.grid(row=0, column=0, sticky="ew", pady=(0, SPACING[0]))
 
     sort_var = tk.StringVar(value=t("sort.by_track_number"))
     search_var = tk.StringVar(value="")
@@ -103,15 +110,16 @@ def build_library_panel(
         toolbar,
         text=t("button.select_folder"),
         command=lambda: on_select_folder(controller, tree),
-        style="Secondary.TButton",
+        style="Library.Secondary.TButton",
     )
-    select_button.pack(side="left", padx=(0, 5))
+    select_button.configure(width=22)
+    select_button.pack(side="left", padx=(0, SPACING[0]))
 
     clear_button = ttk.Button(
         toolbar,
         text=t("button.close_folder"),
         command=lambda: on_clear_folder(controller, tree),
-        style="Secondary.TButton",
+        style="Library.Secondary.TButton",
     )
     clear_button.pack(side="left", padx=(0, 5))
 
@@ -120,7 +128,7 @@ def build_library_panel(
         text="↻",
         command=lambda: on_refresh_folder(controller, tree),
         width=3,
-        style="Secondary.TButton",
+        style="Library.Secondary.TButton",
     )
     refresh_button.pack(side="left", padx=(0, 5))
 
@@ -129,41 +137,42 @@ def build_library_panel(
         text="🗑",
         command=lambda: on_delete_selected(controller, tree),
         width=3,
-        style="Secondary.TButton",
+        style="Library.Secondary.TButton",
     )
     delete_button.pack(side="left", padx=(0, 5))
 
+    tools_row = ttk.Frame(frame)
+    tools_row.grid(row=4, column=0, sticky="ew", pady=(0, SPACING[0]))
     extra_button = None
     if extra_action_text and on_extra_action is not None:
         extra_button = ttk.Button(
-            toolbar,
+            tools_row,
             text=extra_action_text,
             command=on_extra_action,
-            style="Secondary.TButton",
+            style="Library.Secondary.TButton",
         )
         extra_button.pack(side="left", padx=(0, 5))
 
     second_extra_button = None
     if second_extra_action_text and on_second_extra_action is not None:
         second_extra_button = ttk.Button(
-            toolbar,
+            tools_row,
             text=second_extra_action_text,
             command=on_second_extra_action,
-            style="Secondary.TButton",
+            style="Library.Secondary.TButton",
         )
         second_extra_button.pack(side="left", padx=(0, 5))
 
+    search_row = ttk.Frame(frame)
+    search_row.grid(row=1, column=0, sticky="ew", pady=(0, SPACING[0]))
     sort_menu = ttk.Combobox(
-        toolbar,
+        search_row,
         textvariable=sort_var,
         values=sort_options,
         state="readonly",
         width=18,
     )
     sort_menu.pack(side="right", ipady=1)
-
-    search_row = ttk.Frame(frame)
-    search_row.grid(row=1, column=0, sticky="ew", pady=(0, 10))
 
     search_label = ttk.Label(search_row, text=t("search.label"))
     search_label.pack(side="left", padx=(0, 4))
@@ -172,7 +181,7 @@ def build_library_panel(
     search_entry.pack(side="left", fill="x", expand=True, padx=(0, 10), ipady=1)
 
     filter_label = ttk.Label(search_row, text=t("filter.label"))
-    filter_label.pack(side="left", padx=(0, 4))
+    # The advanced selector retains every legacy filter.
 
     filter_menu = ttk.Combobox(
         search_row,
@@ -183,11 +192,11 @@ def build_library_panel(
     )
     filter_menu.pack(side="left", ipady=1)
 
-    result_label = ttk.Label(search_row, text=t("filter.results", shown=0, total=0), width=12, anchor="e")
+    result_label = ttk.Label(toolbar, text=t("filter.results", shown=0, total=0), width=12, anchor="e")
     result_label.pack(side="right", padx=(6, 0))
 
     scrollbar_frame = ttk.Frame(frame)
-    scrollbar_frame.grid(row=2, column=0, sticky="nsew")
+    scrollbar_frame.grid(row=5, column=0, sticky="nsew")
     scrollbar_frame.columnconfigure(0, weight=1)
     scrollbar_frame.rowconfigure(0, weight=1)
 
@@ -201,6 +210,9 @@ def build_library_panel(
         ("status", "library.column_status"),
     ):
         tree.heading(name, text=t(key))
+
+    for column, key in (("num", "sort.by_track_number"), ("title", "sort.by_title"), ("artist", "sort.by_artist")):
+        tree.heading(column, command=lambda key=key: on_sort(controller, tree, t(key)))
 
     scrollbar = ttk.Scrollbar(scrollbar_frame, orient="vertical", command=tree.yview)
     horizontal_scrollbar = ttk.Scrollbar(scrollbar_frame, orient="horizontal", command=tree.xview)
@@ -244,12 +256,12 @@ def build_library_panel(
         empty_content,
         text=t("button.select_folder"),
         command=lambda: on_select_folder(controller, tree),
-        style="Accent.TButton",
+        style="Library.Accent.TButton",
     )
     empty_state_button.pack()
     empty_state_frame.grid_remove()
 
-    tree.bind("<<TreeviewSelect>>", lambda _event: on_song_select(controller, tree))
+    tree.bind("<<TreeviewSelect>>", lambda _event: on_song_select(controller, tree), add="+")
     tree.bind("<Double-1>", lambda _event: on_play_selected(controller, tree))
     tree.bind("<ButtonPress-1>", lambda event: on_start_reorder(event, controller, tree), add="+")
     tree.bind("<ButtonRelease-1>", lambda event: on_finish_reorder(event, controller, tree), add="+")
@@ -259,13 +271,13 @@ def build_library_panel(
     filter_menu.bind("<<ComboboxSelected>>", lambda _event: on_refresh(controller, tree))
 
     action_bar = ttk.Frame(frame)
-    action_bar.grid(row=3, column=0, sticky="ew", pady=(10, 0))
+    action_bar.grid(row=6, column=0, sticky="ew", pady=(SPACING[0], 0))
     action_bar.columnconfigure(0, weight=1, uniform="library_actions")
     action_button = ttk.Button(
         action_bar,
         text=t("button.add_song" if is_main else "button.move_to_main"),
         command=lambda: on_action(controller, tree),
-        style="Secondary.TButton" if is_main else "Accent.TButton",
+        style="Library.Secondary.TButton" if is_main else "Accent.TButton",
     )
     action_button.grid(row=0, column=0, sticky="ew", ipady=4)
     transfer_button = None
@@ -276,23 +288,21 @@ def build_library_panel(
             action_bar,
             text=t("button.move_to_incoming"),
             command=on_move_to_incoming,
-            style="Accent.TButton",
+            style="Library.Accent.TButton",
         )
         transfer_button.grid(row=0, column=1, sticky="ew", padx=(5, 0), ipady=4)
 
     youtube_download_button = None
     if not is_main and download_action_text and on_download_action is not None:
-        action_bar.columnconfigure(1, weight=1, uniform="library_actions")
-        action_button.grid_configure(padx=(0, 5))
         youtube_download_button = ttk.Button(
-            action_bar,
+            toolbar,
             text=download_action_text,
             command=on_download_action,
-            style="Accent.TButton",
+            style="Library.Secondary.TButton",
         )
-        youtube_download_button.grid(row=0, column=1, sticky="ew", padx=(5, 0), ipady=4)
+        youtube_download_button.pack(side="right", padx=SPACING[0])
 
-    return LibraryPanelBundle(
+    bundle = LibraryPanelBundle(
         frame=frame,
         tree=tree,
         select_button=select_button,
@@ -317,3 +327,6 @@ def build_library_panel(
         transfer_button=transfer_button,
         youtube_download_button=youtube_download_button,
     )
+
+    bundle.chrome = LibraryChrome(bundle, controller, is_main=is_main, translator=t, on_refresh=on_refresh)
+    return bundle

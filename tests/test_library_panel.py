@@ -56,6 +56,9 @@ class LibraryPanelTests(unittest.TestCase):
             on_move_to_incoming=transfer,
             **callbacks,
         )
+        panel.tree.sync_items([{"text": "Song", "values": (1, "C:/Song.mp3"), "tags": ("Song.mp3",)}])
+        panel.tree.selection_set(panel.tree.get_children()[0])
+        panel.chrome.refresh_selection()
         panel.action_button.invoke()
         panel.transfer_button.invoke()
         add.assert_called_once_with(controller, panel.tree)
@@ -115,6 +118,6 @@ class LibraryPanelTests(unittest.TestCase):
         panel.youtube_download_button.invoke()
 
         download.assert_called_once_with()
-        self.assertEqual(panel.youtube_download_button.master, panel.action_button.master)
-        self.assertEqual(panel.youtube_download_button.grid_info()["column"], 1)
+        self.assertEqual(panel.youtube_download_button.master, panel.select_button.master)
+        self.assertEqual(panel.youtube_download_button.pack_info()["side"], "right")
         self.assertIn("YouTube", panel.youtube_download_button.cget("text"))

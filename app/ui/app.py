@@ -420,7 +420,7 @@ class MokaMusicApp(AppLifecycleMixin, MetadataWorkflowMixin, LibraryWorkflowMixi
         except tk.TclError:
             main_paned.add(top_area)
             main_paned.add(lower_panel)
-        keep_proportions(main_paned, horizontal=False, initial_ratio=0.52)
+        keep_proportions(main_paned, horizontal=False, initial_ratio=0.56)
         keep_proportions(self.top_library_panel, horizontal=True, initial_ratio=0.5)
         keep_proportions(bottom_panel, horizontal=True, initial_ratio=0.6)
 
