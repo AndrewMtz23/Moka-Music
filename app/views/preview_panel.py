@@ -10,8 +10,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageTk
 from app.ui.tokens import FALLBACK_SURFACE_ALT, FONT_MONO, FONT_UI, MUTED_INK, PREVIEW_COVER_SIZE, SPACING, TYPE_SIZES
 
 from ..i18n import I18n
-from ..services.audio_quality_service import format_audio_quality
+from ..services.track_presentation_service import quality_labels
 from ..ui.components import Button
+from ..ui.components.status_strip import StatusStrip
 from ..utils.audio_utils import AudioUtils
 from ..utils.text_cleanup import remove_feature_text
 
@@ -161,6 +162,8 @@ class PreviewPanel(ttk.Frame):
                 value_label = MetadataValue(
                     info_container, command=lambda field=field_name: self._edit_missing_field(field)
                 )
+            elif field_name == "audio_quality":
+                value_label = StatusStrip(info_container, text="-")
             else:
                 value_label = ttk.Label(info_container, text="-", anchor="w", justify="left")
             value_label.grid(
@@ -397,7 +400,7 @@ class PreviewPanel(ttk.Frame):
             "track_number": str(song_data.get("track_number", "")),
             "comment": song_data.get("comment", ""),
             "duration": self._format_duration(song_data.get("duration", 0)),
-            "audio_quality": format_audio_quality(song_data.get("audio_quality", {})),
+            "audio_quality": " · ".join(quality_labels(song_data.get("audio_quality", {}), self.t)),
             "file_name": song_data.get("file_name", ""),
         }
 

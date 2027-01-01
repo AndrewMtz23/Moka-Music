@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from app.ui.tokens import DISABLED_INK, INK, MENU_SURFACE_ALT, WHITE
+from app.ui.tokens import DISABLED_INK, INK, MENU_SURFACE_ALT, SPACING, WHITE
 
 RecentFolder = dict[str, str]
 
@@ -199,6 +199,7 @@ class MenuController:
         help_menu.add_command(label=self.t("menu.about"), command=self.callbacks.show_about)
         menubar.add_cascade(label=self.t("menu.help"), menu=help_menu)
 
+        menubar.add_command(label=self.t("audio_editor.title"), command=self.callbacks.open_audio_editor)
         return menubar
 
     def _build_recent_menu(self, parent_menu) -> tk.Menu:
@@ -251,6 +252,20 @@ class MenuController:
         self._add_menu_button(frame, "menu.tools", self._build_tools_menu)
         self._add_menu_button(frame, "menu.language", self._build_language_menu)
         self._add_menu_button(frame, "menu.help", self._build_help_menu)
+        editor = tk.Button(
+            frame,
+            text=self.t("audio_editor.title"),
+            command=self.callbacks.open_audio_editor,
+            background=colors["surface"],
+            foreground=colors["text"],
+            activebackground=colors["surface_alt"],
+            activeforeground=colors["text"],
+            relief="flat",
+            padx=SPACING[1],
+            pady=SPACING[0],
+            takefocus=True,
+        )
+        editor.pack(side="right")
         return frame
 
     def _destroy_menu_bar(self) -> None:

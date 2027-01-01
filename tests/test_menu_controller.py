@@ -143,6 +143,7 @@ class MenuControllerTests(unittest.TestCase):
             patch("app.controllers.menu_controller.tk.Menu", FakeMenu),
             patch("app.controllers.menu_controller.tk.Frame", FakeFrame),
             patch("app.controllers.menu_controller.tk.Menubutton", FakeMenubutton),
+            patch("app.controllers.menu_controller.tk.Button", FakeMenubutton),
         ):
             MenuController(root, fake_t, callbacks).install()
 
@@ -349,6 +350,15 @@ class MenuControllerTests(unittest.TestCase):
                 "menu.about",
             ],
         )
+
+    def test_audio_editor_is_available_directly_on_menu_bar(self):
+        root = FakeRoot()
+        callbacks, calls = self.callbacks()
+        with patch("app.controllers.menu_controller.tk.Menu", FakeMenu):
+            menu = MenuController(root, fake_t, callbacks).build()
+        entry = next(item for item in menu.commands if item.get("label") == "audio_editor.title")
+        entry["command"]()
+        self.assertIn(("open_audio_editor", ()), calls)
 
 
 if __name__ == "__main__":

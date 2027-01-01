@@ -92,3 +92,13 @@ class LibraryChromeTests(unittest.TestCase):
         self.assertIn("Metadata", self.chrome.summary_buttons["metadata"].cget("text"))
         self.chrome.segment_buttons["duplicates"].invoke()
         self.assertEqual(self.bundle.filter_var.get(), "Duplicates")
+
+    def test_native_selection_event_keeps_checkboxes_in_sync(self):
+        tree = self.bundle.tree
+        first = tree.get_children()[0]
+        tree.selection_set(first)
+        self.root.update()
+        self.assertEqual(tree.set(first, "checked"), "☑")
+        tree.selection_remove(first)
+        self.root.update()
+        self.assertEqual(tree.set(first, "checked"), "☐")

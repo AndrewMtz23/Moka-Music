@@ -7,6 +7,8 @@ from tkinter import ttk
 
 from PIL import Image, ImageTk
 
+from ..services.track_presentation_service import metadata_complete
+from ..ui.components.status_strip import StatusStrip
 from ..ui_helpers.widgets import ToolTip
 from ..utils.audio_utils import AudioUtils
 
@@ -34,7 +36,7 @@ class PlayerDetails(ttk.Frame):
         self.rows = []
         self._photos = {}
         self._tooltips = []
-        self.status = ttk.Label(self, style="PlayerDetailsMuted.TLabel", wraplength=500)
+        self.status = StatusStrip(self, style="Player.TFrame")
         self.status.grid(row=1, column=0, sticky="ew", pady=(0, 6))
         queue = ttk.Frame(self, style="Player.TFrame")
         queue.grid(row=2, column=0, sticky="nsew")
@@ -168,15 +170,15 @@ class PlayerDetails(ttk.Frame):
             cover.configure(image=photo or "", text="" if photo else "♫")
         self._photos = photos
         if self.track:
-            complete = all(
-                str(self.track.metadata.get(key, "") or "").strip()
-                for key in ("title", "artist", "album", "year", "track_number")
-            )
+            complete = metadata_complete(self.track.metadata)
             statuses = [
                 self.t("player.status_locked" if self.track.is_track_locked else "player.status_unlocked"),
                 self.t("player.status_cover" if self.track.cover_art else "player.status_no_cover"),
                 self.t("player.status_complete" if complete else "player.status_incomplete"),
             ]
-            self.status.configure(text="  ·  ".join(statuses))
+            self.status.set_kind(
+                "success" if complete and self.track.cover_art and not self.track.is_track_locked else "warning"
+            )
+            self.status.configure(text=" · ".join(statuses))
         else:
             self.status.configure(text="")
